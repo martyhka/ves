@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Второй закон Ньютона — тренажёр</title>
+    <style>
+      :root {
+        --blue-dark: #0d47a1;
+        --blue: #1976d2;
+        --blue-light: #4fc3f7;
+        --bg: linear-gradient(135deg, #b9f3ff 0%, #89d8ff 40%, #c1ffe9 100%);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: var(--bg);
+        min-height: 100vh;
+        color: var(--blue-dark);
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      /* Счётчик */
+      #hits-badge {
+        position: fixed;
+        top: 12px;
+        right: 12px;
+        z-index: 9999;
+      }
+
+      #hits-badge img {
+        height: 48px;
+        display: block;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
+      }
+
+      @media (max-width: 480px) {
+        #hits-badge img {
+          height: 40px;
+        }
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 2.7rem;
+        margin-bottom: 35px;
+        color: var(--blue-dark);
+        text-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      .header-box {
+        background: rgba(255, 255, 255, 0.95);
+        border: 2px solid rgba(13, 71, 161, 0.2);
+        border-radius: 20px;
+        padding: 20px 25px;
+        margin-bottom: 35px;
+        box-shadow: 0 8px 24px rgba(13, 71, 161, 0.15);
+        text-align: center;
+      }
+
+      .header-title {
+        font-weight: 600;
+        font-size: 1.4rem;
+        margin-bottom: 8px;
+      }
+
+      .variant-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+      }
+
+      .variant-btn {
+        background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%);
+        border: none;
+        color: #fff;
+        padding: 16px 38px;
+        border-radius: 14px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.25s;
+        box-shadow: 0 6px 18px rgba(79, 195, 247, 0.45);
+        min-width: 200px;
+      }
+
+      .variant-btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .variant-btn.active {
+        background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%);
+      }
+
+      .variant {
+        display: none;
+        animation: fadeIn 0.4s ease;
+      }
+
+      .variant.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .task-box {
+        background: rgba(255, 255, 255, 0.95);
+        border: 2px solid rgba(13, 71, 161, 0.15);
+        border-radius: 18px;
+        padding: 25px 25px 10px;
+        margin-bottom: 25px;
+        box-shadow: 0 6px 15px rgba(13, 71, 161, 0.12);
+      }
+
+      .task-title {
+        font-weight: 600;
+        margin-bottom: 12px;
+        font-size: 1.05rem;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .task-text {
+        margin-bottom: 16px;
+        line-height: 1.6;
+      }
+
+      .answer-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .answer-input {
+        padding: 10px 14px;
+        border: 2px solid rgba(25, 118, 210, 0.25);
+        border-radius: 10px;
+        font-size: 1rem;
+        min-width: 130px;
+        background: #fff;
+        transition: 0.2s;
+      }
+
+      .answer-input:focus {
+        outline: none;
+        border-color: #1976d2;
+        box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.18);
+      }
+
+      .check-variant-btn {
+        background: linear-gradient(135deg, #43a047 0%, #2e7d32 100%);
+        color: #fff;
+        border: none;
+        padding: 15px 35px;
+        border-radius: 14px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: block;
+        margin: 25px auto 5px;
+        box-shadow: 0 7px 18px rgba(46, 125, 50, 0.3);
+        transition: 0.25s;
+      }
+
+      .check-variant-btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .check-variant-btn:disabled {
+        background: #a5d6a7;
+        box-shadow: none;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .result-box {
+        text-align: center;
+        margin-top: 18px;
+        padding: 20px;
+        border-radius: 15px;
+        display: none;
+      }
+
+      .result-box.show {
+        display: block;
+      }
+
+      .grade-2 {
+        background: #ffebee;
+        color: #c62828;
+      }
+
+      .grade-3 {
+        background: #ffe0b2;
+        color: #ef6c00;
+      }
+
+      .grade-4 {
+        background: #fff3e0;
+        color: #f57c00;
+      }
+
+      .grade-5 {
+        background: #e8f5e9;
+        color: #2e7d32;
+      }
+
+      .stats {
+        background: rgba(255, 255, 255, 0.95);
+        border: 2px solid rgba(13, 71, 161, 0.15);
+        border-radius: 18px;
+        padding: 25px;
+        margin-top: 25px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 15px;
+      }
+
+      .stats-item {
+        text-align: center;
+        background: rgba(25, 118, 210, 0.06);
+        border-radius: 12px;
+        padding: 12px 10px 15px;
+      }
+
+      .stats-num {
+        font-size: 2rem;
+        font-weight: 700;
+      }
+
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 2.2rem;
+        }
+        .header-box {
+          padding: 18px 15px;
+        }
+        .answer-row {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .variant-btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- СЧЁТЧИК ПРОСМОТРОВ. ЕСЛИ САЙТ БУДЕТ ДРУГОЙ (newton3, newton5) — ПОМЕНЯЙ url=... -->
+    <div id="hits-badge">
+      <a href="https://hits.seeyoufarm.com" target="_blank" rel="noopener">
+        <img
+          alt="Просмотры"
+          src="https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Fmartyhka.github.io%2Fves&count_bg=%23FF3B30&title_bg=%23000000&icon=&icon_color=%23E7E7E7&title=Просмотры&edge_flat=false"
+        />
+      </a>
+    </div>
+
+    <div class="container">
+      <h1>Второй закон Ньютона — тренажёр</h1>
+
+      <div class="header-box">
+        <div class="header-title">
+          Проверочные задания по теме «Сила, вес, трение. Движение с ускорением»
+        </div>
+        <div>
+          Ученик: <span id="studentName">____________</span> | Дата:
+          <span id="currentDate"></span>
+        </div>
+      </div>
+
+      <div class="variant-buttons">
+        <button class="variant-btn active" onclick="selectVariant(1)">
+          📘 Вариант 1
+        </button>
+        <button class="variant-btn" onclick="selectVariant(2)">
+          📗 Вариант 2
+        </button>
+      </div>
+
+      <!-- ВАРИАНТ 1 -->
+      <div class="variant active" id="variant1">
+        <!-- 1 -->
+        <div class="task-box">
+          <div class="task-title">🚀 Задача 1. Старт космического корабля</div>
+          <div class="task-text">
+            Лётчик-космонавт массой <strong>75 кг</strong> находится в кресле во
+            время старта ракеты. Ракета взлетает вертикально вверх с ускорением
+            <strong>12 м/с²</strong>. Чему равен вес космонавта в этот момент?
+            (считать g = 10 м/с²)
+          </div>
+          <div class="answer-row">
+            <input
+              type="number"
+              id="v1_q1"
+              class="answer-input"
+              placeholder="Вес, Н"
+            />
+            <span>Ответ в ньютонах.</span>
+          </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="task-box">
+          <div class="task-title">🧱 Задача 2. Движение по столу с трением</div>
+          <div class="task-text">
+            Брусок массой <strong>4 кг</strong> движется по горизонтальной
+            поверхности с ускорением <strong>3 м/с²</strong> под действием
+            горизонтальной силы. Коэффициент трения между бруском и столом равен
+            <strong>0,25</strong>. Найдите силу, действующую на брусок. (g = 10
+            м/с²)
+          </div>
+          <div class="answer-row">
+            <input
+              type="number"
+              id="v1_q2"
+              class="answer-input"
+              placeholder="F, Н"
+            />
+            <span>Ответ в ньютонах.</span>
+          </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="task-box">
+          <div class="task-title">
+            🧱⬆ Задача 3. Груз прижат к стене и тянут вверх
+          </div>
+          <div class="task-text">
+            Груз массой <strong>50 кг</strong> прижимают к вертикальной стене
+            силой <strong>900 Н</strong>. Коэффициент трения между грузом и
+            стеной равен <strong>0,4</strong>. Какую силу надо приложить
+            вертикально вверх, чтобы тянуть груз вверх равномерно (с ускорением
+            0)? (g = 10 м/с²)
+          </div>
+          <div class="answer-row">
+            <input
+              type="number"
+              id="v1_q3"
+              class="answer-input"
+              placeholder="Fвверх, Н"
+            />
+            <span>Ответ в ньютонах.</span>
+          </div>
+        </div>
+
+        <button
+          class="check-variant-btn"
+          onclick="checkVariant(1, [1650, 22, 140])"
+        >
+          ✅ Проверить вариант 1
+        </button>
+        <div class="result-box" id="result1"></div>
+      </div>
+
+      <!-- ВАРИАНТ 2 -->
+      <div class="variant" id="variant2">
+        <!-- 1 -->
+        <div class="task-box">
+          <div class="task-title">🚀 Задача 1. Подъём в кабине</div>
+          <div class="task-text">
+            Человек массой <strong>90 кг</strong> находится в кабине подъёмника,
+            который начинает двигаться вертикально вверх с ускорением
+            <strong>8 м/с²</strong>. Определите вес человека в этот момент. (g =
+            10 м/с²)
+          </div>
+          <div class="answer-row">
+            <input
+              type="number"
+              id="v2_q1"
+              class="answer-input"
+              placeholder="Вес, Н"
+            />
+          </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="task-box">
+          <div class="task-title">🛷 Задача 2. Санки на полу</div>
+          <div class="task-text">
+            Тележку массой <strong>5 кг</strong> тянут по горизонтальной
+            поверхности. Тележка движется с ускорением <strong>2 м/с²</strong>.
+            Коэффициент трения равен <strong>0,3</strong>. Определите силу тяги.
+            (g = 10 м/с²)
+          </div>
+          <div class="answer-row">
+            <input
+              type="number"
+              id="v2_q2"
+              class="answer-input"
+              placeholder="F, Н"
+            />
+          </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="task-box">
+          <div class="task-title">🧱⬆ Задача 3. Груз у стены</div>
+          <div class="task-text">
+            Ящик массой <strong>60 кг</strong> прижимают к вертикальной стене
+            силой <strong>1000 Н</strong>. Коэффициент трения между ящиком и
+            стеной <strong>0,25</strong>. Какую силу нужно приложить вертикально
+            вверх, чтобы тянуть ящик равномерно вверх? (g = 10 м/с²)
+          </div>
+          <div class="answer-row">
+            <input
+              type="number"
+              id="v2_q3"
+              class="answer-input"
+              placeholder="Fвверх, Н"
+            />
+          </div>
+        </div>
+
+        <button
+          class="check-variant-btn"
+          onclick="checkVariant(2, [1620, 25, 350])"
+        >
+          ✅ Проверить вариант 2
+        </button>
+        <div class="result-box" id="result2"></div>
+      </div>
+
+      <!-- Итоговый блок -->
+      <div class="stats" id="stats">
+        <div class="stats-item">
+          <div class="stats-num" id="stat-correct">0</div>
+          <div>правильных ответов</div>
+        </div>
+        <div class="stats-item">
+          <div class="stats-num" id="stat-grade">-</div>
+          <div>оценка</div>
+        </div>
+        <div class="stats-item">
+          <div class="stats-num" id="stat-acc">0%</div>
+          <div>точность</div>
+        </div>
+        <div class="stats-item">
+          <div class="stats-num" id="stat-variant">1</div>
+          <div>текущий вариант</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // дата
+      document.getElementById("currentDate").textContent =
+        new Date().toLocaleDateString("ru-RU");
+
+      let checked = { 1: false, 2: false };
+
+      function selectVariant(n) {
+        document
+          .querySelectorAll(".variant-btn")
+          .forEach((b) => b.classList.remove("active"));
+        document
+          .querySelector(`[onclick="selectVariant(${n})"]`)
+          .classList.add("active");
+
+        document
+          .querySelectorAll(".variant")
+          .forEach((v) => v.classList.remove("active"));
+        document.getElementById("variant" + n).classList.add("active");
+
+        document.getElementById("stat-variant").textContent = n;
+
+        if (checked[n]) {
+          // если уже проверяли этот вариант — обновим статистику
+          updateStatsFromResult(n);
+        } else {
+          resetStats();
+        }
+      }
+
+      function checkVariant(n, answers) {
+        if (checked[n]) return;
+
+        let correct = 0;
+        const userAnswers = [];
+
+        for (let i = 1; i <= 3; i++) {
+          const inp = document.getElementById(`v${n}_q${i}`);
+          const val = parseFloat(inp.value);
+          userAnswers.push(val);
+
+          // допускаем погрешность 5% или минимум 0.1
+          const right = answers[i - 1];
+          const tol = Math.max(right * 0.05, 0.1);
+
+          if (Math.abs(val - right) <= tol) {
+            correct++;
+            inp.style.borderColor = "#2e7d32";
+            inp.style.backgroundColor = "rgba(46,125,50,0.1)";
+          } else {
+            inp.style.borderColor = "#c62828";
+            inp.style.backgroundColor = "rgba(198,40,40,0.08)";
+          }
+
+          inp.disabled = true;
+        }
+
+        let grade;
+        if (correct === 0) grade = 2;
+        else if (correct === 1) grade = 3;
+        else if (correct === 2) grade = 4;
+        else grade = 5;
+
+        const resBox = document.getElementById("result" + n);
+        resBox.className = "result-box show " + "grade-" + grade;
+        resBox.innerHTML = `
+          <div style="font-size:1.4rem;margin-bottom:10px;">Правильных ответов: ${correct} из 3</div>
+          <div style="font-size:1.2rem;margin-bottom:6px;">Оценка: ${grade}</div>
+          <div>${
+            grade === 5
+              ? "Отлично! 💙"
+              : grade === 4
+              ? "Хорошая работа 👍"
+              : grade === 3
+              ? "Материал лучше повторить 📘"
+              : "Нужно решить ещё раз 💪"
+          }</div>
+        `;
+
+        // сохраним результат в объект, чтобы при переключении вариантов не терять
+        window["v" + n + "Result"] = {
+          correct,
+          grade,
+        };
+
+        // блокируем кнопку
+        const btn = document.querySelector(
+          `[onclick="checkVariant(${n}, [${answers.join(", ")}])"]`
+        );
+        btn.disabled = true;
+        btn.textContent = "✓ Вариант проверен";
+
+        checked[n] = true;
+        updateStats(correct, grade);
+      }
+
+      function updateStats(correct, grade) {
+        document.getElementById("stat-correct").textContent = correct;
+        document.getElementById("stat-grade").textContent = grade;
+        document.getElementById("stat-acc").textContent =
+          Math.round((correct / 3) * 100) + "%";
+      }
+
+      function resetStats() {
+        document.getElementById("stat-correct").textContent = "0";
+        document.getElementById("stat-grade").textContent = "-";
+        document.getElementById("stat-acc").textContent = "0%";
+      }
+
+      function updateStatsFromResult(n) {
+        const r = window["v" + n + "Result"];
+        if (!r) return;
+        updateStats(r.correct, r.grade);
+      }
+    </script>
+  </body>
+</html>
